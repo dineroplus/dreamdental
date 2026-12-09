@@ -1,7 +1,9 @@
-export type BookingStatus = 'new' | 'contacted' | 'booked' | 'closed'
+export type BookingStatus = 'new' | 'noReply' | 'considering' | 'contacted' | 'booked' | 'closed'
 
 export const BOOKING_STATUSES: { value: BookingStatus; label: string }[] = [
   { value: 'new', label: 'ახალი' },
+  { value: 'noReply', label: 'დავეკონტაქტეთ, პასუხი არ გაუცია' },
+  { value: 'considering', label: 'მოიფიქრებს' },
   { value: 'contacted', label: 'დავუკავშირდით' },
   { value: 'booked', label: 'ჩაწერილია' },
   { value: 'closed', label: 'დახურული' },

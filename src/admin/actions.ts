@@ -446,7 +446,7 @@ export async function saveSingleton(key: SingletonName, data: Record<string, unk
 
 export async function updateBookingStatus(
   id: number,
-  status: 'new' | 'contacted' | 'booked' | 'closed',
+  status: 'new' | 'noReply' | 'considering' | 'contacted' | 'booked' | 'closed',
   notes?: string,
 ) {
   await requireUser()

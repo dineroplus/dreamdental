@@ -122,7 +122,10 @@ export const bookings = cms.table(
     serviceSlug: text('service_slug'),
     locale: text('locale'),
     sourcePath: text('source_path'),
-    status: text('status').$type<'new' | 'contacted' | 'booked' | 'closed'>().notNull().default('new'),
+    status: text('status')
+      .$type<'new' | 'noReply' | 'considering' | 'contacted' | 'booked' | 'closed'>()
+      .notNull()
+      .default('new'),
     notes: text('notes'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },

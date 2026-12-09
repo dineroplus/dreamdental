@@ -32,7 +32,15 @@ export default async function BookingsPage({
     serviceNameMap(),
   ])
 
-  const counts: Record<Tab, number> = { all: 0, new: 0, contacted: 0, booked: 0, closed: 0 }
+  const counts: Record<Tab, number> = {
+    all: 0,
+    new: 0,
+    noReply: 0,
+    considering: 0,
+    contacted: 0,
+    booked: 0,
+    closed: 0,
+  }
   for (const row of grouped) {
     const value = Number(row.value) || 0
     counts.all += value

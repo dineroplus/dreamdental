@@ -99,7 +99,7 @@ export function BookingCard({ booking }: { booking: BookingView }) {
 
       <div className="space-y-2">
         <p className="text-ink-muted text-sm font-semibold">სტატუსი</p>
-        <div className="bg-canvas grid grid-cols-2 gap-1 rounded-xl p-1 sm:grid-cols-4">
+        <div className="flex flex-wrap gap-1.5">
           {BOOKING_STATUSES.map((option) => (
             <button
               key={option.value}
@@ -108,8 +108,8 @@ export function BookingCard({ booking }: { booking: BookingView }) {
               onClick={() => changeStatus(option.value)}
               className={
                 status === option.value
-                  ? 'bg-brand min-h-11 rounded-lg px-3 text-sm font-semibold text-white shadow-soft'
-                  : 'text-ink hover:bg-surface min-h-11 rounded-lg px-3 text-sm font-medium'
+                  ? 'bg-brand min-h-11 rounded-lg px-3 py-2 text-left text-sm font-semibold text-white shadow-soft'
+                  : 'border-hairline text-ink hover:border-brand min-h-11 rounded-lg border bg-surface px-3 py-2 text-left text-sm font-medium'
               }
             >
               {option.label}
