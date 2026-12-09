@@ -12,6 +12,7 @@ import {
 } from '../../../../../lib/data'
 import { buildMetadata } from '../../../../../lib/metadata'
 import { CLINIC, SITE_URL } from '../../../../../lib/site'
+import { markdownLiteToPlain } from '../../../../../lib/markdownLite'
 import { localePath, mediaAlt, mediaUrl, truncate } from '../../../../../lib/utils'
 import { PageHeader } from '../../../../../components/PageHeader'
 import { RichText } from '../../../../../components/RichText'
@@ -47,7 +48,9 @@ export async function generateMetadata({
     locale,
     path: `/services/${slug}`,
     title: service.seo?.title ? title : `${title} - Dream Dental Group`,
-    description: service.seo?.description || (service.excerpt ? truncate(service.excerpt, 158) : undefined),
+    description:
+      service.seo?.description ||
+      (service.excerpt ? truncate(markdownLiteToPlain(service.excerpt), 158) : undefined),
     image: mediaUrl(service.seo?.image) || mediaUrl(service.image),
     noindex: service.seo?.noindex ?? false,
   })
@@ -93,7 +96,7 @@ export default async function ServiceDetailPage({
         locale={locale}
         eyebrow={dict.nav.services}
         title={title}
-        subtitle={service.excerpt}
+        subtitle={markdownLiteToPlain(service.excerpt)}
         breadcrumbs={[
           { label: dict.nav.home, href: '/' },
           { label: dict.nav.services, href: '/services' },
@@ -220,7 +223,7 @@ export default async function ServiceDetailPage({
           '@context': 'https://schema.org',
           '@type': 'MedicalProcedure',
           name: service.title,
-          description: service.excerpt,
+          description: markdownLiteToPlain(service.excerpt),
           url: `${SITE_URL}/${locale}/services/${service.slug}`,
           procedureType: 'https://schema.org/TherapeuticProcedure',
           ...(hero ? { image: hero.startsWith('http') ? hero : `${SITE_URL}${hero}` } : {}),

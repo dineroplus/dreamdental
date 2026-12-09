@@ -117,7 +117,6 @@ const faqField = {
 const seoField = {
   kind: 'group',
   label: 'Google / SEO',
-  advanced: true,
   hint: 'ცარიელი დატოვე — საიტი სათაურს და აღწერას თავად აიღებს.',
   fields: {
     title: { kind: 'text', label: 'სათაური', localized: true, hint: '50–60 სიმბოლო.' },

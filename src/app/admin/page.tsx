@@ -5,16 +5,11 @@ import { serviceNameMap, startOfClinicDay } from '../../admin/serviceNames'
 import { StudioShell } from '../../components/studio/StudioShell'
 import { StudioPageHeader } from '../../components/studio/StudioPageHeader'
 import { StudioIcon, type StudioIconName } from '../../components/studio/StudioIcon'
+import { ADMIN_MENU } from '../../components/studio/adminMenu'
 import { badge, btnSecondary, card } from '../../components/studio/ui'
 import { phoneDigits, relativeTime } from '../../components/studio/time'
 import { db, schema } from '../../db/client'
 
-const QUICK: { href: string; label: string; icon: StudioIconName; external?: boolean }[] = [
-  { href: '/admin/doctors/new', label: 'ახალი ექიმი', icon: 'plus' },
-  { href: '/admin/singletons/home', label: 'მთავარი გვერდის შეცვლა', icon: 'home' },
-  { href: '/admin/singletons/settings', label: 'კლინიკის მონაცემები', icon: 'settings' },
-  { href: '/ka', label: 'საიტის ნახვა', icon: 'external', external: true },
-]
 
 async function publishedCount(type: string) {
   const [{ value }] = await db()
@@ -54,7 +49,7 @@ export default async function StudioDashboardPage() {
     <StudioShell user={user}>
       <StudioPageHeader
         title={firstName ? `გამარჯობა, ${firstName}` : 'გამარჯობა'}
-        subtitle="აქ ჩანს ახალი ჯავშნები და ყველაზე ხშირი მოქმედებები."
+        subtitle="აქედან იცვლება საიტის ყველა გვერდი, ტექსტი, ფოტო და მენიუ."
       />
 
       <div className="space-y-8">
@@ -80,7 +75,29 @@ export default async function StudioDashboardPage() {
           ))}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <section>
+          <h2 className="text-lg font-semibold">კონსტრუქტორი</h2>
+          <p className="text-ink-muted mt-1 text-sm">ყველა ფუნქცია, რითაც საიტი იცვლება.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {ADMIN_MENU.flatMap((group) => group.items).map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${card} hover:border-brand flex min-h-20 items-start gap-3 p-4 transition`}
+              >
+                <span className="bg-brand-soft text-brand grid h-10 w-10 shrink-0 place-items-center rounded-xl">
+                  <StudioIcon name={item.icon} />
+                </span>
+                <span className="min-w-0">
+                  <span className="text-ink block text-base font-semibold">{item.label}</span>
+                  <span className="text-ink-muted mt-0.5 block text-sm">{item.hint}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <div className="grid gap-6">
           <section className={`${card} p-5`}>
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">ბოლო ჯავშნები</h2>
@@ -115,25 +132,6 @@ export default async function StudioDashboardPage() {
             )}
           </section>
 
-          <section className={`${card} p-5`}>
-            <h2 className="mb-4 text-lg font-semibold">სწრაფი მოქმედებები</h2>
-            <div className="space-y-2">
-              {QUICK.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  target={item.external ? '_blank' : undefined}
-                  rel={item.external ? 'noopener noreferrer' : undefined}
-                  className="border-hairline hover:border-brand hover:text-brand flex min-h-12 items-center gap-3 rounded-xl border px-4 text-base font-medium transition"
-                >
-                  <span className="bg-brand-soft text-brand grid h-8 w-8 place-items-center rounded-lg">
-                    <StudioIcon name={item.icon} className="h-4 w-4" />
-                  </span>
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          </section>
         </div>
       </div>
     </StudioShell>

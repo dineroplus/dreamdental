@@ -6,6 +6,7 @@ import { getDictionary } from '../../../../../i18n/dictionaries'
 import { getAllSlugs, getPostBySlug, getSettings } from '../../../../../lib/data'
 import { buildMetadata } from '../../../../../lib/metadata'
 import { CLINIC, SITE_URL } from '../../../../../lib/site'
+import { markdownLiteToPlain } from '../../../../../lib/markdownLite'
 import { mediaAlt, mediaDimensions, mediaUrl, truncate } from '../../../../../lib/utils'
 import { PageHeader } from '../../../../../components/PageHeader'
 import { RichText } from '../../../../../components/RichText'
@@ -37,7 +38,9 @@ export async function generateMetadata({
     locale,
     path: `/blog/${slug}`,
     title,
-    description: post.seo?.description || (post.excerpt ? truncate(post.excerpt, 158) : undefined),
+    description:
+      post.seo?.description ||
+      (post.excerpt ? truncate(markdownLiteToPlain(post.excerpt), 158) : undefined),
     image: mediaUrl(post.seo?.image) || mediaUrl(post.coverImage),
     noindex: post.seo?.noindex ?? false,
     type: 'article',
@@ -81,7 +84,7 @@ export default async function PostPage({
         locale={locale}
         eyebrow={[published, author?.name].filter(Boolean).join(' · ') || undefined}
         title={title}
-        subtitle={post.excerpt}
+        subtitle={markdownLiteToPlain(post.excerpt)}
         breadcrumbs={[
           { label: dict.nav.home, href: '/' },
           { label: dict.nav.blog, href: '/blog' },
@@ -122,7 +125,7 @@ export default async function PostPage({
           '@context': 'https://schema.org',
           '@type': 'Article',
           headline: post.title,
-          description: post.excerpt,
+          description: markdownLiteToPlain(post.excerpt),
           inLanguage: htmlLang[locale],
           datePublished: post.publishedAt,
           dateModified: post.updatedAt,

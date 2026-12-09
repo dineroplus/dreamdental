@@ -4,7 +4,11 @@ import { db, schema } from '../../../db/client'
 
 /**
  * Public endpoint behind the booking form. Writes into `cms.bookings`.
+ * The mail send is awaited on purpose: a response that returns first lets the
+ * serverless function freeze, and most notification emails never leave.
  */
+export const maxDuration = 20
+
 export async function POST(request: Request) {
   let body: Record<string, unknown>
   try {
@@ -46,8 +50,7 @@ export async function POST(request: Request) {
       status: 'new',
     })
 
-    // Fire-and-forget notify. Booking success must not depend on email delivery.
-    void notifyBooking({ name, phone, email, message, serviceSlug, locale, sourcePath })
+    await notifyBooking({ name, phone, email, message, serviceSlug, locale, sourcePath })
 
     return NextResponse.json({ ok: true })
   } catch {
@@ -81,30 +84,35 @@ async function notifyBooking(payload: {
     payload.message ? `შეტყობინება:\n${payload.message}` : null,
   ].filter(Boolean)
 
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from,
-        to,
-        subject: `ახალი ჯავშანი — ${payload.name}`,
-        text: lines.join('\n'),
-      }),
-    })
-    if (!response.ok) {
-      console.error('booking notify failed', response.status)
+  const messageBody = {
+    from,
+    to,
+    subject: `ახალი ჯავშანი — ${payload.name}`,
+    text: lines.join('\n'),
+  }
+
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(messageBody),
+      })
+      if (response.ok) return
+      const detail = await response.text()
+      console.error('booking notify failed', response.status, detail.slice(0, 300))
+      if (response.status < 500 && response.status !== 429) return
+    } catch (error) {
+      console.error('booking notify failed', error instanceof Error ? error.message : 'network')
     }
-  } catch {
-    // The booking row is already saved. A mail outage must not fail the form.
-    console.error('booking notify failed')
+    if (attempt === 1) await new Promise((resolve) => setTimeout(resolve, 700))
   }
 }
 
-/** Addresses from Admin → კლინიკის მონაცემები. Env is only a last fallback. */
+/** Clinic address from the admin, plus the backup address, both on every booking. */
 async function notifyRecipients(): Promise<string[]> {
   let notify = ''
   let clinicEmail = ''
@@ -128,7 +136,7 @@ async function notifyRecipients(): Promise<string[]> {
     clinicEmail = ''
   }
 
-  const raw = notify.trim() || clinicEmail.trim() || process.env.BOOKING_NOTIFY_TO || ''
+  const raw = [notify, clinicEmail, process.env.BOOKING_NOTIFY_TO || ''].join(',')
   const seen = new Set<string>()
   for (const part of raw.split(/[,;]+/)) {
     const email = part.trim().toLowerCase()

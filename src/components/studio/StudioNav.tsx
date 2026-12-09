@@ -4,43 +4,9 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { logoutAction } from '../../admin/actions'
-import { StudioIcon, type StudioIconName } from './StudioIcon'
+import { StudioIcon } from './StudioIcon'
+import { ADMIN_MENU, type AdminMenuItem } from './adminMenu'
 import { LogoLockup, LogoMark } from '../Logo'
-
-type NavItem = { href: string; label: string; icon: StudioIconName; badge?: boolean }
-
-const GROUPS: { label: string; items: NavItem[] }[] = [
-  {
-    label: 'პაციენტები',
-    items: [{ href: '/admin/bookings', label: 'ჯავშნები', icon: 'calendar', badge: true }],
-  },
-  {
-    label: 'საიტის გვერდები',
-    items: [
-      { href: '/admin/singletons/home', label: 'მთავარი გვერდი', icon: 'home' },
-      { href: '/admin/singletons/settings', label: 'კლინიკის მონაცემები', icon: 'settings' },
-      { href: '/admin/singletons/navigation', label: 'მენიუ', icon: 'menu' },
-    ],
-  },
-  {
-    label: 'კონტენტი',
-    items: [
-      { href: '/admin/doctors', label: 'ექიმები', icon: 'user' },
-      { href: '/admin/services', label: 'სერვისები', icon: 'list' },
-      { href: '/admin/gallery', label: 'გალერეა', icon: 'image' },
-      { href: '/admin/testimonials', label: 'შეფასებები', icon: 'star' },
-      { href: '/admin/cases', label: 'მდე / შემდეგ', icon: 'compare' },
-    ],
-  },
-  {
-    label: 'სხვა',
-    items: [
-      { href: '/admin/posts', label: 'ბლოგი', icon: 'pen' },
-      { href: '/admin/pages', label: 'გვერდები', icon: 'file' },
-      { href: '/admin/singletons/theme', label: 'ფერები', icon: 'palette' },
-    ],
-  },
-]
 
 export function StudioNav({ userName, newBookings }: { userName: string; newBookings: number }) {
   const pathname = usePathname()
@@ -110,7 +76,7 @@ export function StudioNav({ userName, newBookings }: { userName: string; newBook
         <nav className="flex-1 space-y-6 overflow-y-auto px-3 pb-4">
           <NavLink item={{ href: '/admin', label: 'მთავარი', icon: 'inbox' }} active={pathname === '/admin'} />
 
-          {GROUPS.map((group) => (
+          {ADMIN_MENU.map((group) => (
             <div key={group.label}>
               <p className="text-ink-faint px-3 pb-1.5 text-xs font-semibold">{group.label}</p>
               <div className="space-y-0.5">
@@ -171,7 +137,7 @@ function Brand() {
   )
 }
 
-function NavLink({ item, active, count = 0 }: { item: NavItem; active: boolean; count?: number }) {
+function NavLink({ item, active, count = 0 }: { item: AdminMenuItem; active: boolean; count?: number }) {
   return (
     <Link
       href={item.href}

@@ -6,6 +6,7 @@ import { isLocale, locales, htmlLang, type Locale } from '../../../../i18n/confi
 import { getDictionary } from '../../../../i18n/dictionaries'
 import { getPosts } from '../../../../lib/data'
 import { buildMetadata } from '../../../../lib/metadata'
+import { markdownLiteToPlain } from '../../../../lib/markdownLite'
 import { localePath, mediaAlt, mediaUrl } from '../../../../lib/utils'
 import { PageHeader } from '../../../../components/PageHeader'
 import { Reveal } from '../../../../components/motion/Reveal'
@@ -106,7 +107,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                       <h2 className="text-ink mt-2 text-base leading-snug">{post.title}</h2>
 
                       <p className="text-ink-muted mt-2 line-clamp-3 flex-1 text-sm leading-relaxed">
-                        {post.excerpt}
+                        {markdownLiteToPlain(post.excerpt)}
                       </p>
 
                       <span className="text-accent mt-4 inline-flex items-center gap-1.5 text-sm font-semibold">

@@ -51,7 +51,7 @@ export function parseMarkdownLite(source: string | undefined | null): Block[] {
       continue
     }
 
-    if (line.startsWith('- ')) {
+    if (line.startsWith('- ') || line.startsWith('* ')) {
       items ??= []
       items.push(parseInline(line.slice(2)))
       continue
@@ -77,7 +77,7 @@ export function markdownLiteToPlain(source: string | undefined | null, limit = 3
   if (!source) return ''
   const plain = source
     .replace(/^#{2,3}\s+/gm, '')
-    .replace(/^-\s+/gm, '')
+    .replace(/^[-*]\s+/gm, '')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/\s+/g, ' ')

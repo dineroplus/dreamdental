@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowIcon, ButtonLink, Icon, SectionHeading } from '../ui'
 import { Reveal } from '../motion/Reveal'
+import { markdownLiteToPlain } from '../../lib/markdownLite'
 import { cn, localePath } from '../../lib/utils'
 import type { Locale } from '../../i18n/config'
 import type { Dictionary } from '../../i18n/dictionaries'
@@ -100,7 +101,7 @@ export function ServicesGrid({
                 </h3>
 
                 <p className="text-ink-muted relative mt-2.5 line-clamp-3 flex-1 text-sm leading-relaxed sm:mt-3">
-                  {service.excerpt}
+                  {markdownLiteToPlain(service.excerpt)}
                 </p>
 
                 {/*
