@@ -137,7 +137,15 @@ function Brand() {
   )
 }
 
-function NavLink({ item, active, count = 0 }: { item: AdminMenuItem; active: boolean; count?: number }) {
+function NavLink({
+  item,
+  active,
+  count = 0,
+}: {
+  item: Pick<AdminMenuItem, 'href' | 'label' | 'icon'>
+  active: boolean
+  count?: number
+}) {
   return (
     <Link
       href={item.href}
